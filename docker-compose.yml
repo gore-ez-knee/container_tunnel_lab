@@ -1,0 +1,65 @@
+services:
+  p-jumpbox-01:
+    container_name: p-jumpbox-01
+    hostname: p-jumpbox-01.acmebox.com
+    build:
+      context: machines/jumpbox
+      dockerfile: Dockerfile
+    networks:
+      public:
+        ipv4_address: 172.16.10.7
+
+  i-ghostshell-01:
+    container_name: i-ghostshell-01
+    hostname: i-ghostshell-01.acmebox.com
+    build:
+      context: machines/ghostshell
+      dockerfile: Dockerfile
+    networks:
+      public:
+        ipv4_address: 172.16.10.100
+      intermediary:
+        ipv4_address: 192.168.17.7
+          
+  c-jewels-01:
+    container_name: c-jewels-01
+    hostname: c-jewels-01.acmebox.com
+    build: 
+      context: machines/jewels
+      dockerfile: Dockerfile
+    networks:
+      intermediary:
+        ipv4_address: 192.168.17.100
+      corporate:
+        ipv4_address: 10.1.0.7
+
+
+networks:
+  public:
+    name: public
+    driver: bridge
+    driver_opts:
+      com.docker.network.bridge.name: br_public
+    ipam:
+      config:
+        - subnet: "172.16.10.0/24"
+
+  intermediary:
+    internal: true
+    name: intermediary
+    driver: bridge
+    driver_opts:
+      com.docker.network.bridge.name: br_intermediary
+    ipam:
+      config:
+        - subnet: "192.168.17.0/24"
+
+  corporate:
+    internal: true
+    name: corporate
+    driver: bridge
+    driver_opts:
+      com.docker.network.bridge.name: br_corporate
+    ipam:
+      config:
+        - subnet: "10.1.0.0/24"
